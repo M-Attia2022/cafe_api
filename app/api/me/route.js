@@ -4,8 +4,8 @@ import { q } from "@/lib/db";
 import { ok, route, userId } from "@/lib/http";
 
 const profile = async (id) =>
-  (await q("SELECT id,name,email,phone FROM users WHERE id=$1", [id]))[0];
 
+  (await q("SELECT id,name,email,phone,role FROM users WHERE id=$1", [id]))[0];
 export const GET = route(async (req) => ok(await profile(await userId(req))));
 
 export const PATCH = route(async (req) => {
