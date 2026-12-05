@@ -15,5 +15,4 @@ export const POST = route(async (req) => {
     : await q("SELECT * FROM users WHERE phone=$1", [b.phone]);
   if (!u || !(await bcrypt.compare(b.password, u.password_hash)))
     throw new HttpError(401, "Wrong credentials");
-  return ok({ user: { id: u.id, name: u.name, email: u.email, phone: u.phone }, ...(await issueTokens(u.id)) });
-});
+return ok({ user: { id: u.id, name: u.name, email: u.email, phone: u.phone, role: u.role }, ...(await issueTokens(u.id)) });});
