@@ -1,14 +1,15 @@
 import { z } from "zod";
 import { q } from "@/lib/db";
-import { HttpError, ok, requireAdmin, route } from "@/lib/http";
+import { HttpError, ok, route } from "@/lib/http";
+import { requireStaffOrAdmin } from "@/lib/staff";
 
-// الكافيه: PATCH مع Header x-admin-key
+// الموظف (token) أو الكافيه (x-admin-key)
 export const PATCH = route(async (req, ctx) => {
-  requireAdmin(req);
+  await requireStaffOrAdmin(req);
   const { id } = await ctx.params;
   const { status } = z.object({
     status: z.enum(["pending", "preparing", "ready", "on_the_way", "delivered", "cancelled"]),
-  }).parse(await req.json());
+  }).parse(await req.json().catch(() => ({})));
   const [cur] = await q("SELECT order_type FROM orders WHERE id=$1", [Number(id)]);
   if (!cur) throw new HttpError(404, "Order not found");
   if (status === "on_the_way" && cur.order_type !== "delivery")
